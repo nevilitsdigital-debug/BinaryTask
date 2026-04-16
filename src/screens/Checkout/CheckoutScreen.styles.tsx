@@ -149,6 +149,7 @@ const styles = StyleSheet.create({
   successModalInner: {
     alignSelf: 'stretch',
     width: '100%',
+    alignItems: 'center',
   },
   successModalTitle: {
     fontSize: moderateScale(18),
@@ -156,6 +157,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     textAlign: 'center',
     marginBottom: horizontalScale(10),
+    width: '100%',
   },
   successModalMessage: {
     fontSize: moderateScale(14),
@@ -163,12 +165,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: horizontalScale(20),
     paddingHorizontal: horizontalScale(4),
+    width: '100%',
   },
   successModalButton: {
-    width: '100%',
+    alignSelf: 'center',
+    minWidth: horizontalScale(160),
     backgroundColor: Colors.primary,
     paddingVertical: horizontalScale(12),
-    paddingHorizontal: horizontalScale(32),
+    paddingHorizontal: horizontalScale(40),
     borderRadius: horizontalScale(10),
     alignItems: 'center',
   },

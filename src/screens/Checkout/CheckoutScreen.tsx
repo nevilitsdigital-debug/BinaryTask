@@ -12,10 +12,12 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigation } from '@react-navigation/native';
+import {
+  CommonActions,
+  useNavigation,
+} from '@react-navigation/native';
 import StatusbarContainer from '../../component/statusbar/StatusbarContainer';
 import Header from '../../component/Header/Header';
-import ModalContainer from '../../component/Modal/ModalContainer';
 import styles from './CheckoutScreen.styles';
 import { showError } from '../../messageHelper/Helper';
 import { placeOrder } from '../../slice/dealSlice';
@@ -62,15 +64,18 @@ const toDateKey = () => {
 const CheckoutScreen = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
-  const [successModalVisible, setSuccessModalVisible] = useState(false);
 
   const { addCartToProduct, productQuantities } = useSelector(
     (state: any) => state.deal,
   );
 
-  const onOrderPlacedOkay = useCallback(() => {
-    setSuccessModalVisible(false);
-    navigation.navigate('OrderSummery' as never);
+  const resetToHome = useCallback(() => {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'HomeScreen' as never }],
+      }),
+    );
   }, [navigation]);
 
   const { lineItems, itemCount, totalPrice } = useMemo(() => {
@@ -148,7 +153,7 @@ const CheckoutScreen = () => {
                 itemCount,
               }),
             );
-            setSuccessModalVisible(true);
+            resetToHome();
           }}
         >
           {({
@@ -372,26 +377,6 @@ const CheckoutScreen = () => {
             </ScrollView>
           )}
         </Formik>
-
-        <ModalContainer
-          modalVisible={successModalVisible}
-          onRequestClose={() => setSuccessModalVisible(false)}
-        >
-          <View style={styles.successModalInner}>
-            <Text style={styles.successModalTitle}>Order placed</Text>
-            <Text style={styles.successModalMessage}>
-              Your order was placed successfully. You can review it in Order
-              Summary.
-            </Text>
-            <TouchableOpacity
-              style={styles.successModalButton}
-              activeOpacity={0.85}
-              onPress={onOrderPlacedOkay}
-            >
-              <Text style={styles.successModalButtonText}>Okay</Text>
-            </TouchableOpacity>
-          </View>
-        </ModalContainer>
       </KeyboardAvoidingView>
     </StatusbarContainer>
   );

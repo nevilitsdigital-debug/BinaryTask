@@ -1,20 +1,25 @@
 import React from 'react';
 import { StatusBar, StatusBarStyle } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 interface StatusbarContainerProps {
   children: React.ReactNode;
   barStyle?: StatusBarStyle;
 }
 
-const StatusbarContainer: React.FC<StatusbarContainerProps> = ({ 
+const StatusbarContainer: React.FC<StatusbarContainerProps> = ({
   children,
   barStyle = 'light-content',
 }) => {
   return (
     <SafeAreaProvider>
       <StatusBar translucent barStyle={barStyle} backgroundColor="transparent" />
-      {children}
+      <SafeAreaView style={{ flex: 1 }} edges={['bottom', 'left', 'right']}>
+        {children}
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 };
