@@ -1,5 +1,5 @@
-import { TextInput, Text, View, FlatList, Image, TouchableOpacity, Touchable, ActivityIndicator } from 'react-native'
-import React, { useState, useEffect, use, useCallback } from 'react'
+import { Text, View, FlatList, ActivityIndicator } from 'react-native'
+import React, { useState, useEffect, useCallback } from 'react'
 import StatusbarContainer from '../../component/statusbar/StatusbarContainer'
 import { styles } from './HomeScreen.Styles'
 import { useDispatch, useSelector } from 'react-redux'
@@ -10,6 +10,9 @@ import Header from '../../component/Header/Header'
 import Loader from '../../component/loader/Loader'
 import ModalContainer from '../../component/Modal/ModalContainer'
 import { useNavigation } from '@react-navigation/native'
+import HomeSearchBar from '../../component/Home/HomeSearchBar'
+import HomeProductItem from '../../component/Home/HomeProductItem'
+import HomeSortModalContent from '../../component/Home/HomeSortModalContent'
 
 const HomeScreen = () => {
     const PAGE_SIZE = 20;
@@ -103,42 +106,15 @@ const HomeScreen = () => {
         return productQuantities?.[String(productId)] || 1;
     }, [productQuantities]);
 
-    const renderProductItem = useCallback((item: any) => {
-        const product = item?.item?.images?.[0];
+    const renderProductItem = useCallback(({ item }: any) => {
         return (
-            <View style={styles.productItemContainer}>
-                <Image source={{ uri: product }} style={styles.productImage} resizeMode="cover" />
-                <View style={styles.productDetails}>
-                    <Text style={styles.productTitle}>{item?.item?.title}</Text>
-                    <View style={styles.productBrand}>
-                        <Text style={styles.productBrandText}>{item?.item?.brand || "-"}</Text>
-                    </View>
-                </View>
-                <Text style={styles.productDescription}>{item?.item?.description}</Text>
-                <View style={styles.productDetails}>
-                    <Text style={styles.productPrice}>$ {item?.item?.price}</Text>
-                    <Text style={styles.productStock}>{item?.item?.discountPercentage} %</Text>
-                </View>
-                <View style={styles.productManageView}>
-                    <View style={styles.quantityView}>
-                        <TouchableOpacity activeOpacity={1} style={styles.plusButton} onPress={() => increaseQuantity("plus", item?.item?.id)}>
-                            <Text style={styles.iconStyle}>+</Text>
-                        </TouchableOpacity>
-
-                        <Text style={styles.quantityText}>{getQuantity(item?.item?.id)}</Text>
-
-                        <TouchableOpacity activeOpacity={1} style={styles.minusButton} onPress={() => increaseQuantity("minus", item?.item?.id)}>
-                            <Text style={styles.iconStyle}>-</Text>
-                        </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.addCartButtonView}>
-                        <TouchableOpacity activeOpacity={0.8} onPress={() => addCart(item)}>
-                            <Text style={styles.addCartButtonText}>Add to Cart</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </View>
+            <HomeProductItem
+                item={item}
+                quantity={getQuantity(item?.id)}
+                onIncrease={(productId) => increaseQuantity("plus", productId)}
+                onDecrease={(productId) => increaseQuantity("minus", productId)}
+                onAddCart={() => addCart({ item })}
+            />
         )
     }, [addCart, getQuantity, increaseQuantity]);
 
@@ -182,22 +158,11 @@ const HomeScreen = () => {
             <View style={styles.container}>
                 <Header title='Home' showCartIcon={true} showUserIcon={true} handleUserPress={handleUserPress} />
 
-                <View style={styles.searchContainer}>
-                    <TextInput 
-                        placeholder="Search products..."
-                        value={searchText}
-                        onChangeText={setSearchText}
-                        style={styles.searchInput}
-                    />
-
-                    <TouchableOpacity activeOpacity={0.8} onPress={handleFilterPress}>
-                        <Image 
-                            source={require('../../assets/Filter.jpg')}
-                            style={styles.searchIcon}
-                            resizeMode="contain"
-                        />
-                    </TouchableOpacity>
-                </View>
+                <HomeSearchBar
+                    searchText={searchText}
+                    onSearchTextChange={setSearchText}
+                    onFilterPress={handleFilterPress}
+                />
                 
                 <View style={{flex: 1, padding: 10}}>
                 {
@@ -226,22 +191,7 @@ const HomeScreen = () => {
             </View>
 
             <ModalContainer modalVisible={priceModal} onRequestClose={() => setPriceModal(false)}>
-                <View style={styles.sortView}>
-                    <View style={styles.sortHeader}>
-                        <Text style={styles.sortTitle}>Sort by Price</Text>
-                        <TouchableOpacity style={styles.closeButton} activeOpacity={0.7} onPress={closeButton}>
-                            <Text style={styles.closeIcon}>X</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <View style={styles.sortOptionsContainer}>
-                        <TouchableOpacity style={styles.sortOption} activeOpacity={0.8} onPress={() => sortProduct("LowToHigh")}>
-                            <Text style={styles.sortOptionText}>Low to High</Text>  
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.sortOption} activeOpacity={0.8} onPress={() => sortProduct("HighToLow")}>
-                            <Text style={styles.sortOptionText}>High to Low</Text>  
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                <HomeSortModalContent onClose={closeButton} onSortPress={sortProduct} />
             </ModalContainer>
         </StatusbarContainer>
     )

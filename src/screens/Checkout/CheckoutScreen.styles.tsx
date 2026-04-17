@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: horizontalScale(16),
-    paddingBottom: horizontalScale(32),
+    paddingBottom: horizontalScale(72),
   },
   sectionTitle: {
     fontSize: moderateScale(18),
